@@ -17,7 +17,7 @@ TUNNEL_LOG="$(mktemp "${TMPDIR:-/tmp}/sft-tunnel.XXXXXX")"
 
 usage() {
   cat <<EOF
-Usage: ./host.sh [--encrypt] [--tunnel-service cloudflare|localhostrun]
+Usage: ./host.sh [--encrypt] [--tunnel-service cloudflare|localhostrun|tunnl]
 
   --encrypt                 Encrypt file bodies on the wire (generates SFT_KEY)
   --tunnel-service NAME     Tunnel backend (default: cloudflare)
@@ -52,9 +52,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$TUNNEL_SERVICE" in
-  cloudflare|localhostrun) ;;
+  cloudflare|localhostrun|tunnl) ;;
   *)
-    echo "Unsupported --tunnel-service: $TUNNEL_SERVICE (use cloudflare or localhostrun)" >&2
+    echo "Unsupported --tunnel-service: $TUNNEL_SERVICE (use cloudflare, localhostrun, tunnl)" >&2
     exit 1
     ;;
 esac
@@ -144,11 +144,28 @@ start_tunnel_localhostrun() {
   wait_for_tunnel_url 'https://[a-zA-Z0-9.-]+\.(lhr\.life|lhr\.rocks)' "localhostrun"
 }
 
+start_tunnel_tunnl() {
+  need ssh
+  # -tt: force a TTY even though stdin is /dev/null.
+  ssh -tt \
+    -o BatchMode=yes \
+    -o StrictHostKeyChecking=accept-new \
+    -o ServerAliveInterval=30 \
+    -o ExitOnForwardFailure=yes \
+    -R "80:localhost:${PORT}" \
+    proxy.tunnl.gg \
+    < /dev/null \
+    >"$TUNNEL_LOG" 2>&1 &
+  TUNNEL_PID=$!
+  wait_for_tunnel_url 'https://[a-zA-Z0-9-]+\.tunnl\.gg' "tunnl"
+}
+
 start_tunnel() {
   echo "Starting tunnel ($TUNNEL_SERVICE)..."
   case "$TUNNEL_SERVICE" in
     cloudflare) start_tunnel_cloudflare ;;
     localhostrun) start_tunnel_localhostrun ;;
+    tunnl) start_tunnel_tunnl ;;
   esac
 }
 

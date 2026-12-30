@@ -12,7 +12,7 @@ In this case, I find it easier to transfer files via HTTPS. This tool is to make
 
 * Simple client scripts
 * Optional encryption so that the tunnel can't read payload
-* Uses a free public tunnel (Cloudflare by default, or localhost.run)
+* Uses a free public tunnel (Cloudflare by default, or [localhost.run](https://localhost.run) or [tunnl.gg](https://tunnl.gg))
 
 ## Terminologies
 
@@ -24,7 +24,7 @@ In this case, I find it easier to transfer files via HTTPS. This tool is to make
 For your local host machine:
 - `python3`
 - `cloudflared` (if using `--tunnel-service cloudflare`, default)
-- `ssh` (if using `--tunnel-service localhostrun`)
+- `ssh` (if using `--tunnel-service localhostrun` or `tunnl`)
 - `openssl` (only if using `--encrypt`)
 
 For the remote shell:
@@ -46,8 +46,10 @@ cd shell-file-transfer
 ./host.sh --encrypt
 
 # use localhost.run instead of Cloudflare quick tunnels:
-./host.sh --tunnel-service localhostrun
 ./host.sh --encrypt --tunnel-service localhostrun
+
+# use tunnl.gg
+./host.sh --encrypt --tunnel-service tunnl
 ```
 
 Set the given `SFT_HOST` environment variable in the remote shell. With `--encrypt`, also set `SFT_KEY`.
